@@ -7,7 +7,7 @@ const fakeDrive = require("./fakedrive.js");
   for (const [allowed, expectOk] of [[[H("family@example.com")], true], [[H("someone@else.com")], false]]) {
     const drive = fakeDrive();
     const ctx = await b.newContext(); await ctx.route(/googleapis\.com/, drive.handle);
-    await ctx.route(/config\.js$/, (r) => r.fulfill({ contentType: "text/javascript", body: `window.TRIPS_CONFIG={clientId:"x",clientSecret:"y",allowedAccounts:${JSON.stringify(allowed)},passcode:{ salt: "555ef64018ce45f222503d6968a3f481", hash: "45b2b8ad291c729e00fe17ecc00e093eda91e75c2e84615c83e09c142897fe88" }};` }));
+    await ctx.route(/config\.js/, (r) => r.fulfill({ contentType: "text/javascript", body: `window.TRIPS_CONFIG={clientId:"x",clientSecret:"y",allowedAccounts:${JSON.stringify(allowed)},passcode:{ salt: "555ef64018ce45f222503d6968a3f481", hash: "45b2b8ad291c729e00fe17ecc00e093eda91e75c2e84615c83e09c142897fe88" }};` }));
     const p = await ctx.newPage(); let alertMsg = ""; p.on("dialog", (d) => { alertMsg = d.message(); d.accept(); }); p.on("pageerror", (e) => console.log("PE", e.message));
     await p.goto(BASE);
     await p.waitForSelector("text=Enter the family passcode");

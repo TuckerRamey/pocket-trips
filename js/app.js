@@ -468,8 +468,8 @@
   function renderSettings() {
     const s = Sync.state();
     const custom = { clientId: "", clientSecret: "" };
-    const needId = !Sync.hasBuiltInId();
-    const idBox = h("details", { open: needId ? true : null }, h("summary", null, "Google app ID" + (needId ? " (needed once)" : " (advanced)")),
+    const needId = !Sync.hasBuiltInId() && !(window.TRIPS_CONFIG || {}).sealed;
+    const idBox = (window.TRIPS_CONFIG || {}).sealed ? null : h("details", { open: needId ? true : null }, h("summary", null, "Google app ID" + (needId ? " (needed once)" : " (advanced)")),
       h("div", { class: "hint" }, needId ? "This copy of the app doesn't have a Google app ID built in. Paste the Client ID and secret from the Google Cloud setup." : "Only if you want to use a different Google app ID than the one built in."),
       h("label", { class: "field" }, h("span", null, "Client ID"), h("input", { type: "text", autocomplete: "off", oninput: (e) => { custom.clientId = e.target.value; } })),
       h("label", { class: "field" }, h("span", null, "Client secret"), h("input", { type: "text", autocomplete: "off", oninput: (e) => { custom.clientSecret = e.target.value; } })));
@@ -635,6 +635,12 @@
     if (locked()) await askPasscode();
     if (window.TRIPS_CONFIG && window.TRIPS_CONFIG.sealed) localStorage.setItem("trips.sealedSeen", window.TRIPS_CONFIG.sealed);
     useUnsealed();
+    // Unlocked, but the Google ID didn't open (an older copy of the page was cached): ask for the passcode once more.
+    if (window.TRIPS_CONFIG.sealed && !window.TRIPS_CONFIG.clientId && window.TRIPS_CONFIG.passcode) {
+      localStorage.removeItem("trips.unlocked");
+      await askPasscode();
+      useUnsealed();
+    }
     try { await loadAll(); } catch (e) { fill(h("div", { class: "empty" }, h("h2", null, "This browser can't save data"), h("p", null, "Open Pocket Trips in Safari (iPhone) or Edge (Windows). Private browsing doesn't work."))); return; }
     DB.persist();
     render();

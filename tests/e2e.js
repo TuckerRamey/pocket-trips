@@ -10,7 +10,7 @@ const assert = (c, m) => { if (!c) throw new Error("FAIL: " + m); console.log("o
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, ...opts });
     await ctx.route(/googleapis\.com/, drive.handle);
     // No passcode or account lock here (tests/gate.js covers those); the Google ID is typed in Settings.
-    await ctx.route(/config\.js$/, (r) => r.fulfill({ contentType: "text/javascript", body: "window.TRIPS_CONFIG = { clientId: '', clientSecret: '', allowedAccounts: [], passcode: null };" }));
+    await ctx.route(/config\.js/, (r) => r.fulfill({ contentType: "text/javascript", body: "window.TRIPS_CONFIG = { clientId: '', clientSecret: '', allowedAccounts: [], passcode: null };" }));
     const page = await ctx.newPage();
     page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
     page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") console.log("CONSOLE", m.text()); });
