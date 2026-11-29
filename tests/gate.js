@@ -11,6 +11,12 @@ const fakeDrive = require("./fakedrive.js");
     const p = await ctx.newPage(); let alertMsg = ""; p.on("dialog", (d) => { alertMsg = d.message(); d.accept(); }); p.on("pageerror", (e) => console.log("PE", e.message));
     await p.goto(BASE);
     await p.waitForSelector("text=Enter the family passcode");
+    // Nothing may draw over the passcode screen (an "Install app" offer, a link, a changed address).
+    await p.evaluate(() => { const e = new Event("beforeinstallprompt"); e.prompt = () => {}; e.userChoice = Promise.resolve(); window.dispatchEvent(e); location.hash = "#/settings"; });
+    await p.waitForTimeout(500);
+    if (!(await p.isVisible("text=Enter the family passcode"))) throw new Error("FAIL: something drew over the passcode screen");
+    console.log("ok - passcode screen stays put");
+    await p.evaluate(() => { location.hash = "#/"; });
     await p.fill("input[type=password]", "wrong"); await p.click("text=Open"); await p.waitForSelector("text=That's not it");
     await p.fill("input[type=password]", "  lisbon TRIP "); await p.click("text=Open");
     await p.waitForSelector("text=Start your trip list");

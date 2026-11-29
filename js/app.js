@@ -550,7 +550,9 @@
     return { kind: "list" };
   }
   let shown = null;
+  let ready = false;   // false until the passcode is entered and the data is loaded: nothing else may draw before then
   async function render() {
+    if (!ready) return;
     $overlay.hidden = true; $overlay.replaceChildren();
     const r = route();
     if (editing && r.kind !== "edit" && r.kind !== "new") { await flush(); editing = null; }
@@ -564,18 +566,20 @@
 
   // Another device's changes arrived: redraw, unless someone is typing.
   async function refresh() {
+    if (!ready) return;
     await loadAll();
     const r = route();
     if (r.kind === "list" && document.activeElement && document.activeElement.type === "search") { renderList(); return; }
     if (r.kind === "list" || r.kind === "entry") { const y = window.scrollY; render(); requestAnimationFrame(() => window.scrollTo(0, y)); }
   }
   function onStatus() {
+    if (!ready) return;
     const r = route();
     if (r.kind === "list") { const d = document.getElementById("syncdot"); if (d) d.replaceWith(syncLine()); }
     else if (r.kind === "settings" && renderSettings.redraw) renderSettings.redraw();
   }
   let installPrompt = null;
-  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; if (route().kind === "list") renderList(); });
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; if (ready && route().kind === "list") renderList(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
   window.addEventListener("pagehide", () => { flush(); });
 
@@ -643,6 +647,7 @@
     }
     try { await loadAll(); } catch (e) { fill(h("div", { class: "empty" }, h("h2", null, "This browser can't save data"), h("p", null, "Open Pocket Trips in Safari (iPhone) or Edge (Windows). Private browsing doesn't work."))); return; }
     DB.persist();
+    ready = true;
     render();
     Sync.attach({ changed: refresh, status: onStatus, photos: () => { if (route().kind !== "edit" && route().kind !== "new") refresh(); } });
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});

@@ -1,5 +1,5 @@
 // Keeps the app working offline. Only the app's own files are cached; Google requests always go to Google.
-const CACHE = "pocket-trips-1.0.6";
+const CACHE = "pocket-trips-1.0.7";
 const FILES = ["./", "index.html", "styles.css", "config.js", "js/db.js", "js/model.js", "js/zip.js", "js/sync.js", "js/app.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
