@@ -176,6 +176,14 @@ const assert = (c, m) => { if (!c) throw new Error("FAIL: " + m); console.log("o
   await C.click(".card:has(.name:text-is('Lisbon'))");
   await C.waitForFunction(() => [...document.querySelectorAll(".gallery .strip img")].filter((i) => i.naturalWidth > 0).length === 2);
   assert(true, "restore brought photos back");
+  // No stray "null" / "undefined" text on any screen.
+  for (const pg of [A, B, C]) for (const r of ["#/", "#/settings"]) {
+    await pg.goto(URL0 + r); await pg.waitForTimeout(300);
+    const t = await pg.evaluate(() => document.body.innerText);
+    assert(!/\bnull|undefined|\[object/.test(t), "no stray text on " + r);
+  }
+  await A.goto(URL0 + "#/"); await A.click(".card:has(.name:text-is('Lisbon'))"); await A.waitForSelector(".title");
+  assert(!/\bnull|undefined|\[object/.test(await A.evaluate(() => document.body.innerText)), "no stray text on an entry");
   console.log("stats", drive.stats);
   await browser.close();
   console.log("ALL PASSED");

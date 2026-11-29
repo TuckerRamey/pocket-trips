@@ -22,6 +22,7 @@
   }
   // Puts a screen's parts on the page (lists inside are flattened; empty parts are skipped).
   function fill(...kids) { $app.replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false)); }
+  function put(el, ...kids) { el.replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false)); }
   let toastT;
   function toast(msg, ms = 2600) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); }
   const go = (hash) => { if (location.hash === hash) render(); else location.hash = hash; };
@@ -478,7 +479,7 @@
       const st = Sync.state();
       if (signin && signin.start) {
         const st0 = signin.start;
-        syncBox.replaceChildren(h("h3", { style: "margin-top:0" }, "Almost there"),
+        put(syncBox, h("h3", { style: "margin-top:0" }, "Almost there"),
           h("ol", { class: "steps" },
             h("li", null, "Tap the button below. A Google page opens."),
             h("li", null, "Sign in with ", h("b", null, "the shared Google account"), "."),
@@ -492,7 +493,7 @@
         return;
       }
       if (st.on) {
-        syncBox.replaceChildren(h("h3", { style: "margin-top:0" }, "☁️ Sync is on"),
+        put(syncBox, h("h3", { style: "margin-top:0" }, "☁️ Sync is on"),
           h("div", null, st.email ? "Using the Google Drive of " + st.email + "." : "Using Google Drive."),
           h("div", { class: "hint" }, st.busy ? "Syncing now…" : st.error ? "⚠️ " + st.error : st.last ? "Last synced " + ago(st.last) + "." : ""),
           h("div", { class: "hint" }, "Everything syncs on its own when the app is open. Photos may take a minute to reach the other devices."),
@@ -501,7 +502,7 @@
             h("button", { onclick: async () => { if (!confirm("Stop syncing on this device? Your trips stay on it.")) return; await Sync.signOut(); drawSync(); } }, "Turn off on this device")));
         return;
       }
-      syncBox.replaceChildren(h("h3", { style: "margin-top:0" }, "☁️ Share with your other devices"),
+      put(syncBox, h("h3", { style: "margin-top:0" }, "☁️ Share with your other devices"),
         h("p", null, "Sync keeps every phone and computer showing the same trips, photos included, through one Google Drive. Set it up once on each device, using the same Google account on all of them."),
         st.error ? h("p", { class: "hint" }, "⚠️ " + st.error) : null,
         idBox,
